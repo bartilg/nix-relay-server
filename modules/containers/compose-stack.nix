@@ -54,7 +54,7 @@ in
     Type = "oneshot";
     RemainAfterExit = true;
     TimeoutStartSec = "5min";
-    WorkingDirectory = toString projectDir;
+    WorkingDirectory = "${projectDir}";
     ExecStart = reconcile;
     ExecReload = reconcile;
   };
