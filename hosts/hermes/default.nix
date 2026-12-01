@@ -11,9 +11,9 @@ in
 
   networking.hostName = settings.hostName;
 
-  # The onboard I219 (e1000e, 8086:15bd) fails PHY init on 6.18
-  # ("probe with driver e1000e failed with error -2"); 6.12 LTS works.
-  boot.kernelPackages = pkgs.linuxPackages_6_12;
+  # The onboard I219 (e1000e, 8086:15bd) fails PHY init on 6.18 with PCIe
+  # ASPM enabled ("probe with driver e1000e failed with error -2").
+  boot.kernelParams = [ "pcie_aspm=off" ];
 
   services.homelabPihole.nebulaSync.enable = settings.piholeNebulaSyncLeader;
 
