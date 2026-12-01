@@ -34,3 +34,29 @@ jobs:
           test -n "$targets"
           echo "Building: $targets"
           nix build --print-build-logs $targets
+
+      # A unit that names a store path its system closure does not contain
+      # works only while that path happens to exist (e.g. a context-free
+      # `toString` of a flake path) and breaks after GC or on another machine.
+      - name: Check systemd units only reference their own closure
+        run: |
+          status=0
+          for host in $(nix eval --raw .#nixosConfigurations --apply 'cs: toString (builtins.attrNames cs)'); do
+            top=$(nix build --no-link --print-out-paths ".#nixosConfigurations.${host}.config.system.build.toplevel")
+            nix-store --query --requisites "$top" | sort -u > closure.txt
+            find -L "$top/etc/systemd/system" "$top/etc/systemd/user" -type f -print0 \
+              | xargs -0 grep -ohE '/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+' \
+              | sort -u > refs.txt
+            missing=$(comm -23 refs.txt closure.txt)
+            if [ -n "$missing" ]; then
+              echo "::error title=${host}: unit references outside closure::$(echo $missing)"
+              for path in $missing; do
+                find -L "$top/etc/systemd/system" "$top/etc/systemd/user" -type f -print0 \
+                  | xargs -0 grep -lF "$path" | sed "s|^|  ${host}: ${path} <- |"
+              done
+              status=1
+            else
+              echo "${host}: $(wc -l < refs.txt) unit store references, all in closure"
+            fi
+          done
+          exit "$status"

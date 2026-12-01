@@ -59,7 +59,7 @@ Then run the host rebuild. Nix enables Docker and starts the Compose projects. E
 
 The stack definitions remain ordinary Compose projects. Their top-level `compose.yaml` files load the runtime env file and include the service definitions; Nix does not create or populate env files.
 
-The Nix systemd mapping runs `docker compose up --detach --remove-orphans --pull always --wait`. Changing a stack in this repository and rebuilding reloads that stack, pulls its declared images, recreates only containers whose image or configuration changed, and waits for them to become running or healthy. The same units start the projects after boot.
+The Nix systemd mapping runs `docker compose up --detach --remove-orphans --pull missing --wait`. Changing a stack in this repository and rebuilding reloads that stack, pulls declared images that are not present locally, recreates only containers whose image or configuration changed, and waits for them to become running or healthy. Images are pinned by tag or digest, so a changed reference is always pulled, while boot can start the projects from cached images before DNS is available (the relays resolve through their own Pi-hole). The same units start the projects after boot.
 
 After changing a runtime env file, reconcile its project directly through the mapped unit:
 

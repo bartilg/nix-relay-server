@@ -36,7 +36,7 @@ let
     exec ${compose} up \
       --detach \
       --remove-orphans \
-      --pull always \
+      --pull missing \
       --wait \
       --wait-timeout 180
   '';
@@ -54,7 +54,7 @@ in
     Type = "oneshot";
     RemainAfterExit = true;
     TimeoutStartSec = "5min";
-    WorkingDirectory = toString projectDir;
+    WorkingDirectory = "${projectDir}";
     ExecStart = reconcile;
     ExecReload = reconcile;
   };
