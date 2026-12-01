@@ -36,7 +36,7 @@ let
     exec ${compose} up \
       --detach \
       --remove-orphans \
-      --pull always \
+      --pull missing \
       --wait \
       --wait-timeout 180
   '';
