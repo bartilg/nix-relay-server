@@ -20,12 +20,32 @@ in
 
       scrapeConfigs = lib.mkOption {
         type = lib.types.listOf lib.types.attrs;
+        # instance = hostname: every relay scrapes 127.0.0.1:9100, so the
+        # default instance label would merge all relays into one series.
         default = [
           {
             job_name = "node-exporter";
-            static_configs = [ { targets = [ "127.0.0.1:9100" ]; } ];
+            static_configs = [
+              {
+                targets = [ "127.0.0.1:9100" ];
+                labels.instance = config.networking.hostName;
+              }
+            ];
           }
         ];
+        defaultText = lib.literalExpression ''
+          [
+            {
+              job_name = "node-exporter";
+              static_configs = [
+                {
+                  targets = [ "127.0.0.1:9100" ];
+                  labels.instance = config.networking.hostName;
+                }
+              ];
+            }
+          ]
+        '';
         description = "Prometheus scrape configs passed to vmagent.";
       };
     };
