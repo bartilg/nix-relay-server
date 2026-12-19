@@ -48,10 +48,12 @@ http:
         serversTransport: insecure
         servers:
           - url: "https://192.168.70.38:9090"
+    # HTTPS: TrueNAS revokes API keys it receives over plain HTTP.
     truenas:
       loadBalancer:
+        serversTransport: insecure
         servers:
-          - url: "http://192.168.70.11:80"
+          - url: "https://192.168.70.11:443"
     victorialogs:
       loadBalancer:
         servers:
