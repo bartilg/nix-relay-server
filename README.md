@@ -72,6 +72,8 @@ sudo systemctl reload homelab-traefik.service
 
 Inspect deployment failures with `systemctl status` or `journalctl -u` for those units. Reconciliation errors are not suppressed.
 
+Hermes waits for the network before starting Pi-hole. If its DHCP-provided DNS server is unavailable, Hermes can use the router (`192.168.69.1`) to resolve Docker Hub and pull the Pi-hole image. This fallback applies only to Hermes, not to LAN clients.
+
 ## Automatic Upgrades
 
 Each host runs `system.autoUpgrade` against this repository's flake on GitHub
