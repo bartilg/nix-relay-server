@@ -61,6 +61,8 @@ The stack definitions remain ordinary Compose projects. Their top-level `compose
 
 The Nix systemd mapping runs `docker compose up --detach --remove-orphans --pull missing --wait`. Changing a stack in this repository and rebuilding reloads that stack, pulls declared images that are not present locally, recreates only containers whose image or configuration changed, and waits for them to become running or healthy. Images are pinned by tag or digest, so a changed reference is always pulled, while boot can start the projects from cached images before DNS is available (the relays resolve through their own Pi-hole). The same units start the projects after boot.
 
+Iris waits for the network before starting Pi-hole. If its DHCP-provided DNS server is unavailable, Iris can use the router (`192.168.0.1`) to resolve Docker Hub and pull the Pi-hole image. This fallback does not change LAN clients' DNS settings.
+
 After changing a runtime env file, reconcile its project directly through the mapped unit:
 
 ```sh
