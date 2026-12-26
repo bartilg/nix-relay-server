@@ -11,6 +11,13 @@ in
 
   networking.hostName = settings.hostName;
 
+  # Docker must resolve the registry even when Pi-hole isn't running yet.
+  networking.resolvconf.extraConfig = "append_nameservers='192.168.69.1'";
+  systemd.services.homelab-pihole = {
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+  };
+
   # The onboard I219 (e1000e, 8086:15bd) fails PHY init on 6.18 with PCIe
   # ASPM enabled ("probe with driver e1000e failed with error -2").
   boot.kernelParams = [ "pcie_aspm=off" ];
